@@ -1,0 +1,2 @@
+# files=1 records=1 unparsed=1 errors=0 truncated=0 skipped_since=0 HIGH=1 MEDIUM=0 LOW=0
+#  ?                                        H=1 M=0 L=0 None .. None status={'-': 1} rules=['Azure:AppGwModSec[9]', 'Azure:AppGwV3[3]', 'Azure:FrontDoor']

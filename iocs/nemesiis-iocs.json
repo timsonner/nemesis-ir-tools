@@ -1,0 +1,2049 @@
+{
+ "schemaVersion": 1,
+ "updated": "2026-12-10",
+ "name": "NemesIIS (CVE-2026-142748) indicators",
+ "cve": {
+  "id": "CVE-2026-142748",
+  "name": "NemesIIS",
+  "cwe": "CWE-94",
+  "cvss": "9.8",
+  "kev": {
+   "listed": true,
+   "dateAdded": "2026-12-09",
+   "dueDate": "2026-12-12"
+  },
+  "summary": "Unauthenticated code injection in the ASP.NET runtime compilation pipeline (System.Web on .NET Framework, hosted on IIS). Fixed by the 2026-12-08 .NET Framework security updates plus a restart."
+ },
+ "notes": [
+  "Regexes use .NET syntax and are matched case-insensitively unless caseSensitive is true.",
+  "Network values are defanged; tools refang [.] and hxxp before matching.",
+  "Indicators are leads: corroborate on the host. Observed payload hashes identify post-exploitation tooling, not NemesIIS itself."
+ ],
+ "sources": {
+  "msrc": {
+   "title": "MSRC CVE-2026-142748 .NET Framework Remote Code Execution Vulnerability",
+   "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748"
+  },
+  "vulncheck": {
+   "title": "VulnCheck: CVE-2026-142748 Microsoft .NET Framework RCE Analysis (original PoC write-up, 2026-12-08)",
+   "url": "https://www.vulncheck.com/blog/cve-2026-142748-nemesiis"
+  },
+  "searchlight": {
+   "title": "Searchlight Cyber: NemesIIS, The Path to RCE in Microsoft IIS (2026-12-09)",
+   "url": "https://www.slcyber.io/research/nemesiis-writeup"
+  },
+  "dinosn": {
+   "title": "dinosn/CVE-2026-142748 PoC repository (marker-only PoC)",
+   "url": "https://github.com/dinosn/CVE-2026-142748"
+  },
+  "offseq": {
+   "title": "offseq/nemesiis-check toolkit (nemesiis.org)",
+   "url": "https://github.com/offseq/nemesiis-check"
+  },
+  "nemesiisorg": {
+   "title": "nemesiis.org reference page (OffSeq)",
+   "url": "https://nemesiis.org"
+  },
+  "huntress": {
+   "title": "Huntress: Exploitation of NemesIIS (CVE-2026-142748)",
+   "url": "https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet"
+  },
+  "elastic": {
+   "title": "Elastic Security Labs: Hunting NemesIIS post-exploitation in the wild (2026-12-10)",
+   "url": "https://www.elastic.co/security-labs/threat-command/nemesiis-post-exploitation-hunting-iis"
+  },
+  "cisa": {
+   "title": "CISA alert and KEV entry for CVE-2026-142748 (added 2026-12-09)",
+   "url": "https://www.cisa.gov/news-events/alerts/2026/12/10/critical-vulnerability-impacting-aspnet-and-net-framework-requires-immediate-patching"
+  },
+  "kudelski": {
+   "title": "Kudelski Security Research: NemesIIS",
+   "url": "https://kudelskisecurity.com/research/nemesiis"
+  },
+  "nemesiischeck": {
+   "title": "nemesiischeck.com signs of compromise",
+   "url": "https://nemesiischeck.com/signs-of-compromise/"
+  },
+  "msrc145705": {
+   "title": "MSRC CVE-2026-145705 HTTP.sys Information Disclosure (IIS2Bleed)",
+   "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-145705"
+  },
+  "honeylabs": {
+   "title": "HoneyLabs: iis2bleed (CVE-2026-145705) leaks the IIS machineKey",
+   "url": "https://honeylabs.net/blog/iis2bleed-cve-2026-145705-http-sys-iis"
+  },
+  "msrc105519": {
+   "title": "MSRC CVE-2026-105519 IIS security feature bypass (out-of-band)",
+   "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-105519"
+  },
+  "msrcblog105519": {
+   "title": "MSRC: Customer guidance for the out-of-band IIS security update CVE-2026-105519 (2026-12-10)",
+   "url": "https://www.microsoft.com/en-us/msrc/blog/2026/12/customer-guidance-for-the-out-of-band-iis-security-update-cve-2026-105519"
+  },
+  "tenable105519": {
+   "title": "Tenable FAQ: CVE-2026-105519 IIS zero-day",
+   "url": "https://www.tenable.com/blog/cve-2026-105519-frequently-asked-questions-about-microsoft-iis-zero-day-vulnerability-patched"
+  }
+ },
+ "strings": [
+  {
+   "id": "vb-directive-breakout",
+   "regex": "[\\\"\\u201C\\u201D\\uFF02][ \\t]*[,\\uFF0C][ \\t]*[-+]?[0-9]+([sSiIlLdDfFrR%@!#&])?[ \\t]*[)\\uFF09][ \\t]*[\\u2028\\u2029\\u0085\\r\\n]{1,2}[ \\t]*[A-Za-z_#:\\[]",
+   "caseSensitive": false,
+   "severity": "critical",
+   "category": "exploit",
+   "scopes": [
+    "virtualPath",
+    "source"
+   ],
+   "description": "Quote, comma, line number, closing bracket and a line break: the #ExternalSource breakout NemesIIS injects into the generated VB source (port of Elastic YARA aspnet_vb_virtualpath_directive on the decoded virtualPath).",
+   "source": [
+    "elastic",
+    "vulncheck"
+   ]
+  },
+  {
+   "id": "winsxs-webadmin-carrier",
+   "regex": "Windows[\\\\/]+WinSxS[\\\\/]+[^\\\\/]*aspnet_webadmin",
+   "caseSensitive": false,
+   "severity": "critical",
+   "category": "exploit",
+   "scopes": [
+    "virtualPath",
+    "source",
+    "text"
+   ],
+   "description": "Compiled page path under WinSxS aspnet_webadmin: the compressed default.aspx carrier the universal exploit reaches. Legitimate apps never compile it.",
+   "source": [
+    "vulncheck",
+    "dinosn",
+    "huntress"
+   ]
+  },
+  {
+   "id": "winsxs-pswa-carrier",
+   "regex": "WinSxS[\\\\/]+[^\\\\/]*p\\.\\.ccess-web",
+   "caseSensitive": false,
+   "severity": "critical",
+   "category": "exploit",
+   "scopes": [
+    "virtualPath",
+    "source"
+   ],
+   "description": "Compiled page under the WinSxS PowerShell Web Access resources folder (logon.aspx / console.aspx carrier used by the PoC).",
+   "source": [
+    "dinosn"
+   ]
+  },
+  {
+   "id": "nemesiis-marker",
+   "regex": "NEMESIIS-R|NEMESIIS-RCE|X-NemesIIS|__NEM_|NEMESIIS-END|NemesIISEND-|ENDNMSS|NEMESIIS-DL:|NEMESIIS-RUN:OK|NEMESIIS-\\^CHK",
+   "caseSensitive": false,
+   "severity": "critical",
+   "category": "exploit",
+   "scopes": [
+    "virtualPath",
+    "assembly",
+    "text",
+    "source",
+    "webshell"
+   ],
+   "description": "NemesIIS marker strings from the public PoC and operator wrappers.",
+   "source": [
+    "dinosn",
+    "huntress",
+    "elastic"
+   ]
+  },
+  {
+   "id": "vb-structural-repair",
+   "regex": "#If[ \\t]+P=0|Sub[ \\t]+R\\(__ctrl\\)|#Const[ \\t]+P=1",
+   "caseSensitive": false,
+   "severity": "high",
+   "category": "exploit",
+   "scopes": [
+    "virtualPath",
+    "source",
+    "text"
+   ],
+   "description": "Structural repair statements from the PoC payload (#If P=0 / Sub R(__ctrl) / #Const P=1).",
+   "source": [
+    "dinosn",
+    "huntress"
+   ]
+  },
+  {
+   "id": "shared-sub-new",
+   "regex": "Shared[ \\t]+Sub[ \\t]+New",
+   "caseSensitive": false,
+   "severity": "high",
+   "category": "exploit",
+   "scopes": [
+    "virtualPath",
+    "text"
+   ],
+   "description": "VB type initializer used to run injected code before ASP.NET raises its error.",
+   "source": [
+    "dinosn",
+    "huntress"
+   ]
+  },
+  {
+   "id": "triple-dot-traversal",
+   "regex": "[\\\\/]\\.{3,}[\\\\/]",
+   "caseSensitive": false,
+   "severity": "high",
+   "category": "exploit",
+   "scopes": [
+    "virtualPath"
+   ],
+   "description": "Legacy path handling traversal with '...' segments.",
+   "source": [
+    "vulncheck",
+    "searchlight"
+   ]
+  },
+  {
+   "id": "dotdot-space-traversal",
+   "regex": "[\\\\/]\\.\\.[ ]+[\\\\/]",
+   "caseSensitive": false,
+   "severity": "high",
+   "category": "exploit",
+   "scopes": [
+    "virtualPath"
+   ],
+   "description": "'..%20/' segment from the VulnCheck PoC that Windows resolves like '..'.",
+   "source": [
+    "vulncheck"
+   ]
+  },
+  {
+   "id": "cookieless-token",
+   "regex": "/\\([A-Za-z]\\(",
+   "caseSensitive": false,
+   "severity": "medium",
+   "category": "exploit",
+   "scopes": [
+    "virtualPath"
+   ],
+   "description": "Cookieless session token such as /(X(A))/ or /(S(...))/ used by the universal variant.",
+   "source": [
+    "vulncheck",
+    "dinosn"
+   ]
+  },
+  {
+   "id": "unicode-quote",
+   "regex": "[\\u201C\\u201D\\uFF02]",
+   "caseSensitive": false,
+   "severity": "medium",
+   "category": "exploit",
+   "scopes": [
+    "virtualPath"
+   ],
+   "description": "Typographic or full-width quotation mark in a compiled path.",
+   "source": [
+    "vulncheck"
+   ]
+  },
+  {
+   "id": "line-separator",
+   "regex": "[\\u2028\\u2029]",
+   "caseSensitive": false,
+   "severity": "high",
+   "category": "exploit",
+   "scopes": [
+    "virtualPath"
+   ],
+   "description": "Unicode line or paragraph separator in a compiled path.",
+   "source": [
+    "vulncheck"
+   ]
+  },
+  {
+   "id": "response-api",
+   "regex": "HttpContext[ \\t]*\\.[ \\t]*Current[ \\t]*\\.[ \\t]*Response|Response[ \\t]*\\.[ \\t]*(Write|Headers|AddHeader|End|Flush)\\b",
+   "caseSensitive": false,
+   "severity": "medium",
+   "category": "payload",
+   "scopes": [
+    "virtualPath"
+   ],
+   "description": "HTTP response API in injected code (Elastic vp_response).",
+   "source": [
+    "elastic",
+    "huntress"
+   ]
+  },
+  {
+   "id": "machine-name",
+   "regex": "Environment[ \\t]*\\.[ \\t]*MachineName|Dns[ \\t]*\\.[ \\t]*GetHostName",
+   "caseSensitive": false,
+   "severity": "medium",
+   "category": "payload",
+   "scopes": [
+    "virtualPath",
+    "assembly"
+   ],
+   "description": "Host identification in injected code (Elastic vp_machine_name / vp_dns_hostname).",
+   "source": [
+    "elastic"
+   ]
+  },
+  {
+   "id": "process-start",
+   "regex": "Process[ \\t]*\\.[ \\t]*Start|ProcessStartInfo",
+   "caseSensitive": false,
+   "severity": "high",
+   "category": "payload",
+   "scopes": [
+    "virtualPath",
+    "assembly",
+    "webshell"
+   ],
+   "description": "Process execution API (Elastic vp_process_start).",
+   "source": [
+    "elastic",
+    "vulncheck"
+   ]
+  },
+  {
+   "id": "wscript-shell",
+   "regex": "WScript\\.Shell",
+   "caseSensitive": false,
+   "severity": "high",
+   "category": "payload",
+   "scopes": [
+    "virtualPath",
+    "assembly",
+    "webshell",
+    "text"
+   ],
+   "description": "WScript.Shell used to run commands from injected VB (command-exec PoC variants).",
+   "source": [
+    "huntress"
+   ]
+  },
+  {
+   "id": "webclient-download",
+   "regex": "Net\\.WebClient|DownloadString|DownloadFile|DownloadData|UriBuilder",
+   "caseSensitive": false,
+   "severity": "high",
+   "category": "payload",
+   "scopes": [
+    "virtualPath",
+    "assembly",
+    "text",
+    "source",
+    "webshell"
+   ],
+   "description": "Download primitive (the VulnCheck PoC calls back with New Net.WebClient / UriBuilder).",
+   "source": [
+    "vulncheck",
+    "elastic"
+   ]
+  },
+  {
+   "id": "cmd-exec",
+   "regex": "cmd(\\.exe)?[\\\"']?[ \\t]+/c\\b",
+   "caseSensitive": false,
+   "severity": "high",
+   "category": "payload",
+   "scopes": [
+    "virtualPath",
+    "assembly",
+    "text",
+    "source",
+    "webshell"
+   ],
+   "description": "cmd.exe /c command execution.",
+   "source": [
+    "huntress",
+    "elastic"
+   ]
+  },
+  {
+   "id": "powershell-enc",
+   "regex": "powershell(\\.exe)?[^\\r\\n]{0,80}-(e|en|enc|enco|encodedcommand)\\b|EncodedCommand",
+   "caseSensitive": false,
+   "severity": "high",
+   "category": "payload",
+   "scopes": [
+    "virtualPath",
+    "assembly",
+    "text",
+    "source",
+    "webshell"
+   ],
+   "description": "PowerShell encoded command.",
+   "source": [
+    "huntress"
+   ]
+  },
+  {
+   "id": "iex-cradle",
+   "regex": "\\b(IEX|Invoke-Expression)\\b|\\birm\\b[^\\r\\n]{0,40}\\|[ \\t]*iex",
+   "caseSensitive": false,
+   "severity": "high",
+   "category": "payload",
+   "scopes": [
+    "assembly",
+    "text",
+    "webshell"
+   ],
+   "description": "PowerShell download-and-execute cradle.",
+   "source": [
+    "elastic"
+   ]
+  },
+  {
+   "id": "assembly-load",
+   "regex": "Assembly[ \\t]*\\.[ \\t]*Load(From|File)?\\b|AppDomain\\.CurrentDomain\\.Load",
+   "caseSensitive": false,
+   "severity": "high",
+   "category": "payload",
+   "scopes": [
+    "virtualPath",
+    "assembly",
+    "webshell"
+   ],
+   "description": "In-memory assembly loading (fileless loaders, m15.dll style injection).",
+   "source": [
+    "huntress",
+    "elastic"
+   ]
+  },
+  {
+   "id": "base64-decode",
+   "regex": "FromBase64String|certutil[^\\r\\n]{0,40}-decode",
+   "caseSensitive": false,
+   "severity": "medium",
+   "category": "payload",
+   "scopes": [
+    "virtualPath",
+    "assembly",
+    "text",
+    "source",
+    "webshell"
+   ],
+   "description": "Base64 decoding (staged payloads, s.b64 + certutil -decode).",
+   "source": [
+    "elastic",
+    "huntress"
+   ]
+  },
+  {
+   "id": "lolbin-download",
+   "regex": "certutil[^\\r\\n]{0,40}-urlcache|bitsadmin[^\\r\\n]{0,40}/transfer|mshta(\\.exe)?[ \\t]+https?:|rundll32[^\\r\\n]{0,80}\\.(png|dll|dat)",
+   "caseSensitive": false,
+   "severity": "high",
+   "category": "payload",
+   "scopes": [
+    "text",
+    "assembly",
+    "webshell"
+   ],
+   "description": "LOLBin download or execution.",
+   "source": [
+    "huntress",
+    "elastic"
+   ]
+  },
+  {
+   "id": "persistence",
+   "regex": "schtasks(\\.exe)?[^\\r\\n]{0,20}/create|wmic[^\\r\\n]{0,40}process[^\\r\\n]{0,20}call[^\\r\\n]{0,10}create|Add-MpPreference[^\\r\\n]{0,40}-Exclusion",
+   "caseSensitive": false,
+   "severity": "high",
+   "category": "payload",
+   "scopes": [
+    "text",
+    "assembly",
+    "webshell"
+   ],
+   "description": "Persistence or defense evasion commands seen after exploitation.",
+   "source": [
+    "huntress",
+    "elastic"
+   ]
+  },
+  {
+   "id": "exec-check",
+   "regex": "echo[ \\t]+RCE:|set[ \\t]+/a[ \\t]+[0-9]{4,8}[ \\t]*[-+][ \\t]*[0-9]+|whoami[ \\t]*>[ \\t]*C:\\\\Windows\\\\Temp\\\\KB\\.tmp",
+   "caseSensitive": false,
+   "severity": "critical",
+   "category": "exploit",
+   "scopes": [
+    "text",
+    "assembly",
+    "virtualPath"
+   ],
+   "description": "Execution-check commands used by NemesIIS operators (echo RCE:, set /a arithmetic, whoami > KB.tmp).",
+   "source": [
+    "huntress",
+    "elastic",
+    "kudelski"
+   ]
+  },
+  {
+   "id": "loader-redirect",
+   "regex": "/c[ \\t].+>[ \\t]*C:\\\\Windows\\\\TEMP\\\\o_[a-z0-9]{6}\\.txt",
+   "caseSensitive": false,
+   "severity": "critical",
+   "category": "exploit",
+   "scopes": [
+    "text",
+    "assembly"
+   ],
+   "description": "Two-request loader: cmd /c ... > C:\\Windows\\TEMP\\o_XXXXXX.txt 2>&1.",
+   "source": [
+    "huntress"
+   ]
+  },
+  {
+   "id": "machinekey-ref",
+   "regex": "machineKey|MachineKeySection|ValidationKey(Internal)?|DecryptionKey(Internal)?|AutoGenKey|system\\.web/machineKey",
+   "caseSensitive": false,
+   "severity": "high",
+   "category": "machinekey",
+   "scopes": [
+    "virtualPath",
+    "assembly",
+    "text",
+    "webshell"
+   ],
+   "description": "Reference to ASP.NET machine key material (theft of keys enables ViewState and auth cookie forgery).",
+   "source": [
+    "huntress",
+    "elastic"
+   ]
+  },
+  {
+   "id": "config-secret-search",
+   "regex": "findstr[^\\r\\n]{0,60}(machineKey|validationKey|decryptionKey|connectionString)",
+   "caseSensitive": false,
+   "severity": "high",
+   "category": "machinekey",
+   "scopes": [
+    "text",
+    "assembly",
+    "webshell"
+   ],
+   "description": "findstr search for machineKey or secrets in config files.",
+   "source": [
+    "huntress",
+    "elastic"
+   ]
+  },
+  {
+   "id": "cloud-metadata",
+   "regex": "169\\.254\\.169\\.254|metadata\\.google\\.internal|/metadata/identity/oauth2/token",
+   "caseSensitive": false,
+   "severity": "high",
+   "category": "payload",
+   "scopes": [
+    "text",
+    "assembly",
+    "webshell"
+   ],
+   "description": "Cloud metadata or credential endpoint requests.",
+   "source": [
+    "elastic"
+   ]
+  },
+  {
+   "id": "webshell-eval",
+   "regex": "eval[ \\t]*\\([ \\t]*Request|Request[ \\t]*\\.[ \\t]*(Form|Item|QueryString|Headers)[ \\t]*\\[[^\\]]{1,40}\\][^\\r\\n]{0,120}(Process|cmd|Assembly|eval)",
+   "caseSensitive": false,
+   "severity": "high",
+   "category": "webshell",
+   "scopes": [
+    "webshell"
+   ],
+   "description": "Classic ASPX webshell request-to-exec pattern.",
+   "source": [
+    "huntress",
+    "elastic"
+   ]
+  },
+  {
+   "id": "webshell-reflective",
+   "regex": "Session[ \\t]*\\[[^\\]]{1,40}\\][^\\r\\n]{0,200}Assembly|RijndaelManaged[^\\r\\n]{0,400}Assembly\\.Load|CreateDecryptor[^\\r\\n]{0,400}Load\\(",
+   "caseSensitive": false,
+   "severity": "high",
+   "category": "webshell",
+   "scopes": [
+    "webshell",
+    "assembly"
+   ],
+   "description": "Encrypted reflective webshell pattern (Godzilla/Behinder style).",
+   "source": [
+    "elastic"
+   ]
+  }
+ ],
+ "fileNames": [
+  {
+   "id": "loader-output",
+   "regex": "^o_[a-z0-9]{6}\\.txt$",
+   "severity": "critical",
+   "where": [
+    "windowsTemp",
+    "aspnetCache",
+    "webroot"
+   ],
+   "description": "Command output file written by the two-request loader (cmd /c ... > C:\\Windows\\TEMP\\o_XXXXXX.txt) and read back over HTTP.",
+   "source": [
+    "huntress",
+    "elastic"
+   ]
+  },
+  {
+   "id": "vti-webshell",
+   "regex": "^_vti_[0-9a-f]{6}\\.aspx$",
+   "severity": "critical",
+   "where": [
+    "webroot"
+   ],
+   "description": "Keyed webshell dropped in writable IIS subfolders (aspnet_client, system_web, Config, App_Start).",
+   "source": [
+    "huntress"
+   ]
+  },
+  {
+   "id": "settings-prod-webshell",
+   "regex": "^settings_prod_.*\\.aspx$",
+   "severity": "high",
+   "where": [
+    "webroot"
+   ],
+   "description": "Observed webshell write pattern.",
+   "source": [
+    "elastic"
+   ]
+  },
+  {
+   "id": "w-random-webshell",
+   "regex": "^w[a-z0-9]{8}\\.aspx$",
+   "severity": "medium",
+   "where": [
+    "webroot"
+   ],
+   "description": "Randomly named ASPX command shell (C:\\inetpub\\wwwroot\\w????????.aspx).",
+   "source": [
+    "elastic"
+   ]
+  },
+  {
+   "id": "kb-tmp",
+   "regex": "^KB\\.tmp$",
+   "severity": "high",
+   "where": [
+    "windowsTemp"
+   ],
+   "description": "whoami output written to C:\\Windows\\Temp\\KB.tmp after exploitation.",
+   "source": [
+    "huntress"
+   ]
+  },
+  {
+   "id": "m15-dll",
+   "regex": "^m15\\.dll$",
+   "severity": "high",
+   "where": [
+    "any"
+   ],
+   "description": "8 KB .NET machineKey stealer delivered in base64 chunks to RD Web Access / RD Gateway hosts.",
+   "source": [
+    "huntress"
+   ]
+  }
+ ],
+ "filePaths": [
+  {
+   "path": "%WINDIR%\\Temp\\o_??????.txt",
+   "severity": "critical",
+   "description": "Loader command output files.",
+   "source": [
+    "huntress",
+    "elastic"
+   ]
+  },
+  {
+   "path": "%WINDIR%\\Temp\\KB.tmp",
+   "severity": "high",
+   "description": "whoami output file.",
+   "source": [
+    "huntress"
+   ]
+  },
+  {
+   "path": "%WINDIR%\\Temp\\svchost.exe",
+   "severity": "critical",
+   "description": "Rust Stratum relay (miner) disguised as svchost.exe.",
+   "source": [
+    "huntress",
+    "nemesiischeck"
+   ]
+  },
+  {
+   "path": "%WINDIR%\\Temp\\gp.exe",
+   "severity": "critical",
+   "description": "GodPotato-NET4 privilege escalation tool.",
+   "source": [
+    "huntress"
+   ]
+  },
+  {
+   "path": "%WINDIR%\\Temp\\s.b64",
+   "severity": "high",
+   "description": "Base64 staging file for certutil -decode.",
+   "source": [
+    "elastic"
+   ]
+  },
+  {
+   "path": "%WINDIR%\\Temp\\p.ps1",
+   "severity": "medium",
+   "description": "PowerShell staged from filebin.",
+   "source": [
+    "elastic"
+   ]
+  },
+  {
+   "path": "%WINDIR%\\Temp\\zz.exe",
+   "severity": "high",
+   "description": "Payload saved from 177.231.251[.]14.",
+   "source": [
+    "elastic"
+   ]
+  },
+  {
+   "path": "%WINDIR%\\Temp\\EdgeComponentStaging",
+   "severity": "high",
+   "description": "Embedded Python interpreter staging folder used by a fileless loader.",
+   "source": [
+    "huntress"
+   ]
+  },
+  {
+   "path": "%SYSTEMDRIVE%\\Users\\*\\AppData\\Local\\Temp\\EdgeComponentStaging",
+   "severity": "high",
+   "description": "Embedded Python interpreter staging folder (per-profile TEMP).",
+   "source": [
+    "huntress"
+   ]
+  },
+  {
+   "path": "%PROGRAMDATA%\\netsvc",
+   "severity": "critical",
+   "description": "Monero miner payload folder (Defender exclusion attempted).",
+   "source": [
+    "huntress"
+   ]
+  },
+  {
+   "path": "%PROGRAMDATA%\\WinHost",
+   "severity": "critical",
+   "description": "WinHost staging folder (winhost.exe, agent.exe, whsvc.bat, whdl_curl.log).",
+   "source": [
+    "elastic"
+   ]
+  },
+  {
+   "path": "%PROGRAMDATA%\\b.bat",
+   "severity": "high",
+   "description": "Batch loader saved from 180.71.194[.]241.",
+   "source": [
+    "elastic"
+   ]
+  },
+  {
+   "path": "%SYSTEMDRIVE%\\Users\\Public\\Music\\sspicli.dll",
+   "severity": "critical",
+   "description": "DLL dropped from 144.208.127[.]163.",
+   "source": [
+    "elastic"
+   ]
+  }
+ ],
+ "hashes": [
+  {
+   "sha256": "1a7e72ba208a6bf250530ff5b7796fda7aa23fb7db9ddcde0f894675b48529c0",
+   "name": "recovery-stage.ps1",
+   "severity": "critical",
+   "source": [
+    "huntress"
+   ]
+  },
+  {
+   "sha256": "1e2d3265e4b6eb47f79a5b0aa7c81e809aece78f302b328054dce44be4e11e96",
+   "name": "Administrator_svc.ps1",
+   "severity": "critical",
+   "source": [
+    "huntress"
+   ]
+  },
+  {
+   "sha256": "3759c83512fb5e5012177285393a5ddcc3b221ca426373da997d5dd7dc029adb",
+   "name": "Batch script f (netsrv miner installer)",
+   "severity": "critical",
+   "source": [
+    "huntress"
+   ]
+  },
+  {
+   "sha256": "5ca0e85ccae777ee3e0ffcf3588bc7fe03229753f4e9e49331426ef7a28c1257",
+   "name": "Payload hosted on kaquanhao.oss-cn-hongkong.aliyuncs.com (NukeRAT)",
+   "severity": "critical",
+   "source": [
+    "huntress"
+   ]
+  },
+  {
+   "sha256": "904f2ba6d5a4d7d1987170f87d21b6d8c2cb32dc17bb2a3576e168ea2fd6dbb9",
+   "name": "EfsRuntime.cs.gz",
+   "severity": "critical",
+   "source": [
+    "huntress"
+   ]
+  },
+  {
+   "sha256": "90a17fd47fe1042cd86ae32fba8d9a5ccdef6162578d9c384fe534112700fb64",
+   "name": "Invoke-ConPtyShell.ps1",
+   "severity": "critical",
+   "source": [
+    "huntress"
+   ]
+  },
+  {
+   "sha256": "92e0ef107b8f1091b57d552075417d246cb2ece5abef48c85da58d63c4bb7bbd",
+   "name": "x script (downloads nw.exe)",
+   "severity": "critical",
+   "source": [
+    "huntress"
+   ]
+  },
+  {
+   "sha256": "99d8cac47b4375cc521d625fdbb3ef80dd735fb0b698c79b5d43dac1fb974820",
+   "name": "ASPX webshell (old timestamp)",
+   "severity": "critical",
+   "source": [
+    "huntress"
+   ]
+  },
+  {
+   "sha256": "9a8e9d587b570d4074f1c8317b163aa8d0c566efd88f294d9d85bc7776352a28",
+   "name": "godpotato-net4.exe",
+   "severity": "critical",
+   "source": [
+    "huntress"
+   ]
+  },
+  {
+   "sha256": "9b37d451a5ff56a337a5398713326e98b07f70c672e3a1fd642dfc68a016d97b",
+   "name": "agent-windows-stable Rust miner dropper",
+   "severity": "critical",
+   "source": [
+    "huntress"
+   ]
+  },
+  {
+   "sha256": "a50d9954c0a50e5804065a8165b18571048160200249766bfa2f75d03c8cb6d0",
+   "name": "svchost malware",
+   "severity": "critical",
+   "source": [
+    "huntress"
+   ]
+  },
+  {
+   "sha256": "7ae476e5512cfc5a1b8e43047ffd4e9d04b0e5d4ba80db5e1c0f3c99f655ebfe",
+   "name": "FinalNimAgent.exe",
+   "severity": "critical",
+   "source": [
+    "huntress"
+   ]
+  },
+  {
+   "sha256": "0d3f761873a729132988c52770e8aa379724e582bf37fc917c07e05bed1a7fa3",
+   "name": "tesst.json (miner config)",
+   "severity": "critical",
+   "source": [
+    "huntress"
+   ]
+  },
+  {
+   "sha256": "30f1d6969e87afd2412be26dcd1bf2327345a76f718c40bddd5691f6123d28a2",
+   "name": "netsrv.exe",
+   "severity": "critical",
+   "source": [
+    "huntress"
+   ]
+  },
+  {
+   "sha256": "29034afdc04c9ba19b0c14c4f62ac3adecebd161366f4dcb511f170b47bc4faa",
+   "name": "netsrv.exe (variant)",
+   "severity": "critical",
+   "source": [
+    "huntress"
+   ]
+  },
+  {
+   "sha256": "b97191ad4bdd5a681304d037e1d09870dca0a82a7c35f98cdc69b3b53c770410",
+   "name": "winhost.exe",
+   "severity": "critical",
+   "source": [
+    "elastic"
+   ]
+  },
+  {
+   "sha256": "42f6ad2519861fa5a4b95ec8bebc6f37c600c6f68acccb1410e0becf990603c7",
+   "name": "Temporary file / zoom.exe",
+   "severity": "critical",
+   "source": [
+    "elastic"
+   ]
+  },
+  {
+   "sha256": "874821f875cd379afcc8a041aeae03233b1ca38e70ce813f1695253ba9ba3235",
+   "name": "agent.exe / logon32.exe",
+   "severity": "critical",
+   "source": [
+    "elastic"
+   ]
+  },
+  {
+   "sha256": "b42cb4f7c7f085403e2e4fa58df1f5e781807bc13021ea982ba0ecea3e97352f",
+   "name": "nxc.exe (NetExec, dual-use)",
+   "severity": "critical",
+   "source": [
+    "elastic"
+   ]
+  },
+  {
+   "sha256": "d5046cdc58e9defb778d7c2eda85fcabf03d50dfd8f9cefb3b1f5b03fe1718ec",
+   "name": "D1.exe",
+   "severity": "critical",
+   "source": [
+    "elastic"
+   ]
+  },
+  {
+   "sha256": "d68da6f6700869d5bae41a9df9eb88ae2c6d58fa3ca57f527e7d3ee9e8f83bc8",
+   "name": "C.exe",
+   "severity": "critical",
+   "source": [
+    "elastic"
+   ]
+  },
+  {
+   "sha256": "2f87b0754e7e7dae88e753e29a890d65f0c3edcb6fe688fc97fd8237afb71495",
+   "name": "D4.exe",
+   "severity": "critical",
+   "source": [
+    "elastic"
+   ]
+  },
+  {
+   "sha256": "69c51deecd92d7b1be6436d8fd81c49a6e6a6e4298210cf1dd13331647eb63b1",
+   "name": "D3.exe",
+   "severity": "critical",
+   "source": [
+    "elastic"
+   ]
+  },
+  {
+   "sha256": "359da271d6edf327c626a7048780f8eaa30f4df0564da5d905686b8b4afe4d64",
+   "name": "D2.exe",
+   "severity": "critical",
+   "source": [
+    "elastic"
+   ]
+  },
+  {
+   "sha256": "9f43186ff13c5ff299c1b52b7ba1bfb82f7a48c7cd9620c9d66a58b99a565363",
+   "name": "S2.exe",
+   "severity": "critical",
+   "source": [
+    "elastic"
+   ]
+  }
+ ],
+ "logPatterns": [
+  {
+   "id": "exploit-path-start",
+   "regex": "^/:\u201d,1\\)|/:%E2%80%9D,1\\)",
+   "severity": "high",
+   "description": "Start of the request path in every NemesIIS exploit request Huntress analyzed.",
+   "source": [
+    "huntress"
+   ]
+  },
+  {
+   "id": "exploit-vb-response",
+   "regex": "Shared[+\\s]Sub[+\\s]New.*HttpContext\\.Current\\.Response",
+   "severity": "high",
+   "description": "VB initializer plus response object in the logged path.",
+   "source": [
+    "huntress"
+   ]
+  },
+  {
+   "id": "exploit-wrapper-tail",
+   "regex": "Sub[+\\s]R\\(__ctrl\\)[+\\s]#Const[+\\s]P=1[+\\s]#EndIf",
+   "severity": "high",
+   "description": "Wrapper tail of the exploit payload.",
+   "source": [
+    "huntress"
+   ]
+  },
+  {
+   "id": "exploit-winsxs-chain",
+   "regex": "(/\\.\\.\\.){7,8}/Windows/WinSxS/[^/]*aspnet_webadmin_b03f5f7f11d50a3a[^/]*/default\\.aspx",
+   "severity": "high",
+   "description": "Dot-segment run to the WinSxS aspnet_webadmin carrier.",
+   "source": [
+    "huntress",
+    "dinosn"
+   ]
+  },
+  {
+   "id": "loader-readback",
+   "regex": "o_[a-z0-9]{6}\\.txt",
+   "severity": "high",
+   "description": "Read-back of a loader output file over HTTP.",
+   "source": [
+    "huntress"
+   ]
+  },
+  {
+   "id": "vti-webshell-request",
+   "regex": "_vti_[0-9a-f]{6}\\.aspx",
+   "severity": "high",
+   "description": "Request to a keyed _vti_ webshell.",
+   "source": [
+    "huntress"
+   ]
+  },
+  {
+   "id": "poc-user-agent",
+   "regex": "nemesiis-cve-2026-142748-poc|exposure-check",
+   "severity": "medium",
+   "description": "User-Agent of the public PoC (nemesiis-cve-2026-142748-poc) or the OffSeq exposure scanner (exposure-check, benign).",
+   "source": [
+    "dinosn",
+    "offseq"
+   ]
+  },
+  {
+   "id": "large-viewstate-get",
+   "regex": "__VIEWSTATE=[^&\\s]{2000,}",
+   "severity": "medium",
+   "description": "Very large __VIEWSTATE in a logged query string: possible forged ViewState replay (POST bodies are not logged, so absence proves nothing).",
+   "source": [
+    "elastic"
+   ]
+  }
+ ],
+ "network": [
+  {
+   "type": "url",
+   "value": "hxxp://149.56.17[.]168:8384/t/",
+   "description": "Payload staging host (recovery-stage.ps1, Administrator_svc.ps1, EfsRuntime.cs.gz)",
+   "source": [
+    "huntress"
+   ]
+  },
+  {
+   "type": "domain",
+   "value": "un.info[.]np",
+   "description": "Hosted ASPX webshell later written to site roots",
+   "source": [
+    "huntress"
+   ]
+  },
+  {
+   "type": "ip",
+   "value": "132.243.175[.]158",
+   "description": "FinalNimAgent.exe host (port 8008)",
+   "source": [
+    "huntress"
+   ]
+  },
+  {
+   "type": "ip",
+   "value": "134.255.225[.]217",
+   "description": "netsrv.exe and tesst.json host (port 8082)",
+   "source": [
+    "huntress"
+   ]
+  },
+  {
+   "type": "ip",
+   "value": "149.104.111[.]71",
+   "description": "x script host (iex cradle)",
+   "source": [
+    "huntress"
+   ]
+  },
+  {
+   "type": "ip",
+   "value": "149.104.111[.]81",
+   "description": "x script host (iex cradle)",
+   "source": [
+    "elastic"
+   ]
+  },
+  {
+   "type": "ip",
+   "value": "180.71.194[.]241",
+   "description": "Batch loader host (ports 4999, 5999, 9999)",
+   "source": [
+    "huntress"
+   ]
+  },
+  {
+   "type": "ip",
+   "value": "38.242.137[.]130",
+   "description": "netsrv.exe host (port 7000)",
+   "source": [
+    "huntress"
+   ]
+  },
+  {
+   "type": "ip",
+   "value": "59.96.60[.]100",
+   "description": "Batch script f host (port 6767)",
+   "source": [
+    "huntress"
+   ]
+  },
+  {
+   "type": "domain",
+   "value": "kaquanhao.oss-cn-hongkong.aliyuncs[.]com",
+   "description": "NukeRAT delivery host",
+   "source": [
+    "huntress"
+   ]
+  },
+  {
+   "type": "ip",
+   "value": "129.226.91[.]205",
+   "description": "PowerShell reverse shell (port 8081)",
+   "source": [
+    "huntress"
+   ]
+  },
+  {
+   "type": "ip",
+   "value": "38.102.85[.]181",
+   "description": "Invoke-ConPtyShell activity",
+   "source": [
+    "huntress"
+   ]
+  },
+  {
+   "type": "ip",
+   "value": "45.39.198[.]18",
+   "description": "install.ps1 source",
+   "source": [
+    "huntress"
+   ]
+  },
+  {
+   "type": "domain",
+   "value": "c05.45-39-198-18.sslip[.]io",
+   "description": "install.ps1 C2 hostname",
+   "source": [
+    "huntress"
+   ]
+  },
+  {
+   "type": "domain",
+   "value": "td-pool-01.f1push-eino.workers[.]dev",
+   "description": "Mining pool on Cloudflare Workers",
+   "source": [
+    "huntress"
+   ]
+  },
+  {
+   "type": "ip",
+   "value": "104.243.43[.]115",
+   "description": "Private miner pool (port 443)",
+   "source": [
+    "huntress"
+   ]
+  },
+  {
+   "type": "domain",
+   "value": "localaiphotoshop[.]com",
+   "description": "rns.exe / mswsock.dll / ms-render.exe",
+   "source": [
+    "elastic"
+   ]
+  },
+  {
+   "type": "domain",
+   "value": "near-copper-alligator.myfilebase[.]com",
+   "description": "IPFS fetch of main.exe / main.lua",
+   "source": [
+    "elastic"
+   ]
+  },
+  {
+   "type": "domain",
+   "value": "xmr-eu1.nanopool[.]org",
+   "description": "Mining pool DNS lookup by winhost.exe",
+   "source": [
+    "elastic"
+   ]
+  },
+  {
+   "type": "url",
+   "value": "filebin[.]net/nemesiis2026/",
+   "description": "PowerShell staged to C:\\Windows\\Temp\\p.ps1",
+   "source": [
+    "elastic"
+   ]
+  },
+  {
+   "type": "domain",
+   "value": "docushare.b-cdn[.]net",
+   "description": "Zip dropped in C:\\Users\\Public",
+   "source": [
+    "elastic"
+   ]
+  },
+  {
+   "type": "ip",
+   "value": "182.255.88[.]100",
+   "description": "install-1.bat (certutil)",
+   "source": [
+    "elastic"
+   ]
+  },
+  {
+   "type": "ip",
+   "value": "177.231.251[.]14",
+   "description": "m25.exe saved as C:\\Windows\\Temp\\zz.exe",
+   "source": [
+    "elastic"
+   ]
+  },
+  {
+   "type": "ip",
+   "value": "130.12.182[.]25",
+   "description": "winhost.exe / agent.exe (port 8080)",
+   "source": [
+    "elastic"
+   ]
+  },
+  {
+   "type": "ip",
+   "value": "186.240.199[.]73",
+   "description": "cfa64.exe / run.exe",
+   "source": [
+    "elastic"
+   ]
+  },
+  {
+   "type": "ip",
+   "value": "69.48.229[.]90",
+   "description": "main.exe (port 443)",
+   "source": [
+    "elastic"
+   ]
+  },
+  {
+   "type": "ip",
+   "value": "144.208.127[.]163",
+   "description": "sspicli.dll (port 54346)",
+   "source": [
+    "elastic"
+   ]
+  },
+  {
+   "type": "ip",
+   "value": "162.35.108[.]23",
+   "description": "runtime.png loaded with rundll32",
+   "source": [
+    "elastic"
+   ]
+  },
+  {
+   "type": "ip",
+   "value": "2.57.122[.]129",
+   "description": "inst787795.hta via mshta (port 9099)",
+   "source": [
+    "elastic"
+   ]
+  }
+ ],
+ "processPatterns": [
+  {
+   "id": "w3wp-child-shell",
+   "parent": "w3wp.exe",
+   "imageRegex": "\\\\(cmd|powershell|pwsh|whoami|hostname|ipconfig|tasklist|netstat|net1?|route|systeminfo|certutil|curl|findstr|wmic|schtasks|rundll32|mshta|reg|bitsadmin|nltest)\\.exe$",
+   "severity": "high",
+   "description": "Shell or discovery tool started by the IIS worker.",
+   "source": [
+    "huntress",
+    "elastic"
+   ]
+  },
+  {
+   "id": "w3wp-vbc",
+   "parent": "w3wp.exe",
+   "imageRegex": "\\\\vbc\\.exe$",
+   "severity": "low",
+   "description": "VB compiler started by the IIS worker: normal for ASP.NET compilation, supporting evidence only (NemesIIS payloads compile as VB, twice per compile).",
+   "source": [
+    "huntress",
+    "elastic"
+   ]
+  }
+ ],
+ "scheduledTasks": [
+  {
+   "name": "WinHostUpdate",
+   "severity": "critical",
+   "description": "WinHost persistence task",
+   "source": [
+    "elastic"
+   ]
+  },
+  {
+   "name": "WinHostBoot",
+   "severity": "critical",
+   "description": "WinHost persistence task",
+   "source": [
+    "elastic"
+   ]
+  },
+  {
+   "name": "WindowsTask",
+   "severity": "critical",
+   "description": "WinHost persistence task",
+   "source": [
+    "elastic"
+   ]
+  }
+ ],
+ "runValues": [
+  {
+   "name": "WinHost",
+   "severity": "critical",
+   "description": "Run value pointing to C:\\ProgramData\\WinHost\\winhost.exe",
+   "source": [
+    "elastic"
+   ]
+  }
+ ],
+ "related": [
+  {
+   "cve": "CVE-2026-145705",
+   "name": "IIS2Bleed",
+   "severity": "Important (CVSS 7.5)",
+   "kev": false,
+   "summary": "HTTP.sys HTTP/2 and HTTP/3 out-of-bounds read; can leak a cached web.config and its machineKey, which then forges ViewState or auth cookies (RCE chain with explicit keys). Fixed in the 2026-12-08 Windows cumulative update. Mitigation until patched: disable HTTP/2 and HTTP/3 in http.sys.",
+   "source": [
+    "msrc145705",
+    "honeylabs",
+    "elastic"
+   ],
+   "entries": [
+    {
+     "os": "Windows Server 2025",
+     "osBuild": [
+      26100
+     ],
+     "kb": "KB5134635",
+     "hotpatchKb": "KB5134633",
+     "released": "2026-12-08",
+     "outOfBand": false,
+     "supersededBy": [
+      "KB5143580"
+     ],
+     "minUbr": 34029,
+     "catalogUrl": "https://www.catalog.update.microsoft.com/Search.aspx?q=KB5134635"
+    },
+    {
+     "os": "Windows Server 2022",
+     "osBuild": [
+      20348
+     ],
+     "kb": "KB5133464",
+     "hotpatchKb": null,
+     "released": "2026-12-08",
+     "outOfBand": false,
+     "supersededBy": [
+      "KB5143584"
+     ],
+     "minUbr": 6016,
+     "catalogUrl": "https://www.catalog.update.microsoft.com/Search.aspx?q=KB5133464"
+    },
+    {
+     "os": "Windows Server 2019 / Windows 10 1809",
+     "osBuild": [
+      17763
+     ],
+     "kb": "KB5134640",
+     "hotpatchKb": null,
+     "released": "2026-12-08",
+     "outOfBand": false,
+     "supersededBy": [
+      "KB5143582"
+     ],
+     "minUbr": 9623,
+     "catalogUrl": "https://www.catalog.update.microsoft.com/Search.aspx?q=KB5134640"
+    },
+    {
+     "os": "Windows 11 24H2/25H2/26H2",
+     "osBuild": [
+      26100,
+      26200,
+      26300
+     ],
+     "kb": "KB5135566",
+     "hotpatchKb": "KB5135659",
+     "released": "2026-12-08",
+     "outOfBand": false,
+     "supersededBy": [
+      "KB5143579"
+     ],
+     "minUbr": null,
+     "catalogUrl": "https://www.catalog.update.microsoft.com/Search.aspx?q=KB5135566"
+    },
+    {
+     "os": "Windows 11 26H1",
+     "osBuild": [
+      28000
+     ],
+     "kb": "KB5135564",
+     "hotpatchKb": null,
+     "released": "2026-12-08",
+     "outOfBand": false,
+     "supersededBy": [
+      "KB5143578"
+     ],
+     "minUbr": null,
+     "catalogUrl": "https://www.catalog.update.microsoft.com/Search.aspx?q=KB5135564"
+    },
+    {
+     "os": "Windows 10 21H2/22H2",
+     "osBuild": [
+      19044,
+      19045
+     ],
+     "kb": "KB5134642",
+     "hotpatchKb": null,
+     "released": "2026-12-08",
+     "outOfBand": false,
+     "supersededBy": [
+      "KB5143583"
+     ],
+     "minUbr": null,
+     "catalogUrl": "https://www.catalog.update.microsoft.com/Search.aspx?q=KB5134642"
+    }
+   ],
+   "notAffected": [
+    "Windows Server 2016 / Windows 10 1607 (not in Microsoft's affected list)"
+   ]
+  },
+  {
+   "cve": "CVE-2026-105519",
+   "name": "IIS path-equivalence access bypass (out-of-band)",
+   "severity": "Critical (CVSS 8.1), exploited",
+   "kev": null,
+   "summary": "Improper path equivalence in IIS lets an unauthenticated attacker bypass config-based access restrictions on ASP.NET Forms-auth apps; can expose data or protected functionality, up to RCE. Out-of-band cumulative OS update on 2026-12-10; it includes the 2026-12-08 cumulative update.",
+   "source": [
+    "msrc105519",
+    "msrcblog105519",
+    "tenable105519"
+   ],
+   "entries": [
+    {
+     "os": "Windows Server 2025",
+     "osBuild": [
+      26100
+     ],
+     "kb": "KB5143580",
+     "hotpatchKb": "KB5143588",
+     "released": "2026-12-10",
+     "outOfBand": true,
+     "supersededBy": [],
+     "minUbr": 34034,
+     "catalogUrl": "https://www.catalog.update.microsoft.com/Search.aspx?q=KB5143580"
+    },
+    {
+     "os": "Windows Server 2022",
+     "osBuild": [
+      20348
+     ],
+     "kb": "KB5143584",
+     "hotpatchKb": null,
+     "released": "2026-12-10",
+     "outOfBand": true,
+     "supersededBy": [],
+     "minUbr": null,
+     "catalogUrl": "https://www.catalog.update.microsoft.com/Search.aspx?q=KB5143584"
+    },
+    {
+     "os": "Windows Server 2019 / Windows 10 1809",
+     "osBuild": [
+      17763
+     ],
+     "kb": "KB5143582",
+     "hotpatchKb": null,
+     "released": "2026-12-10",
+     "outOfBand": true,
+     "supersededBy": [],
+     "minUbr": null,
+     "catalogUrl": "https://www.catalog.update.microsoft.com/Search.aspx?q=KB5143582"
+    },
+    {
+     "os": "Windows Server 2016 / Windows 10 1607",
+     "osBuild": [
+      14393
+     ],
+     "kb": "KB5143581",
+     "hotpatchKb": null,
+     "released": "2026-12-10",
+     "outOfBand": true,
+     "supersededBy": [],
+     "minUbr": 9784,
+     "catalogUrl": "https://www.catalog.update.microsoft.com/Search.aspx?q=KB5143581"
+    },
+    {
+     "os": "Windows 11 24H2/25H2/26H2",
+     "osBuild": [
+      26100,
+      26200,
+      26300
+     ],
+     "kb": "KB5143579",
+     "hotpatchKb": "KB5143587",
+     "released": "2026-12-10",
+     "outOfBand": true,
+     "supersededBy": [],
+     "minUbr": null,
+     "catalogUrl": "https://www.catalog.update.microsoft.com/Search.aspx?q=KB5143579"
+    },
+    {
+     "os": "Windows 11 26H1",
+     "osBuild": [
+      28000
+     ],
+     "kb": "KB5143578",
+     "hotpatchKb": null,
+     "released": "2026-12-10",
+     "outOfBand": true,
+     "supersededBy": [],
+     "minUbr": null,
+     "catalogUrl": "https://www.catalog.update.microsoft.com/Search.aspx?q=KB5143578"
+    },
+    {
+     "os": "Windows 10 21H2/22H2",
+     "osBuild": [
+      19044,
+      19045
+     ],
+     "kb": "KB5143583",
+     "hotpatchKb": null,
+     "released": "2026-12-10",
+     "outOfBand": true,
+     "supersededBy": [],
+     "minUbr": 7943,
+     "catalogUrl": "https://www.catalog.update.microsoft.com/Search.aspx?q=KB5143583"
+    }
+   ],
+   "notAffected": []
+  }
+ ],
+ "patches": {
+  "cve": "CVE-2026-142748",
+  "source": [
+   "msrc",
+   "nemesiisorg"
+  ],
+  "entries": [
+   {
+    "os": "Windows Server 2025",
+    "osBuild": 26100,
+    "netBranch": "3.5",
+    "kb": "KB5137282",
+    "fixedSystemWeb": "2.0.50727.9192",
+    "released": "2026-12-08",
+    "outOfBand": false,
+    "alsoFixes": [],
+    "acceptAlso": [],
+    "updateType": "dotnet",
+    "note": "",
+    "catalogUrl": "https://www.catalog.update.microsoft.com/Search.aspx?q=KB5137282"
+   },
+   {
+    "os": "Windows Server 2025",
+    "osBuild": 26100,
+    "netBranch": "4.8.1",
+    "kb": "KB5137282",
+    "fixedSystemWeb": "4.8.9366.0",
+    "released": "2026-12-08",
+    "outOfBand": false,
+    "alsoFixes": [],
+    "acceptAlso": [],
+    "updateType": "dotnet",
+    "note": "",
+    "catalogUrl": "https://www.catalog.update.microsoft.com/Search.aspx?q=KB5137282"
+   },
+   {
+    "os": "Windows Server 2022",
+    "osBuild": 20348,
+    "netBranch": "3.5",
+    "kb": "KB5137284",
+    "fixedSystemWeb": "2.0.50727.9192",
+    "released": "2026-12-08",
+    "outOfBand": false,
+    "alsoFixes": [],
+    "acceptAlso": [],
+    "updateType": "dotnet",
+    "note": "3.5 + 4.8.1 bundle",
+    "catalogUrl": "https://www.catalog.update.microsoft.com/Search.aspx?q=KB5137284"
+   },
+   {
+    "os": "Windows Server 2022",
+    "osBuild": 20348,
+    "netBranch": "4.8.1",
+    "kb": "KB5137284",
+    "fixedSystemWeb": "4.8.9366.0",
+    "released": "2026-12-08",
+    "outOfBand": false,
+    "alsoFixes": [],
+    "acceptAlso": [],
+    "updateType": "dotnet",
+    "note": "",
+    "catalogUrl": "https://www.catalog.update.microsoft.com/Search.aspx?q=KB5137284"
+   },
+   {
+    "os": "Windows Server 2022",
+    "osBuild": 20348,
+    "netBranch": "3.5",
+    "kb": "KB5137287",
+    "fixedSystemWeb": "2.0.50727.9192",
+    "released": "2026-12-08",
+    "outOfBand": false,
+    "alsoFixes": [],
+    "acceptAlso": [],
+    "updateType": "dotnet",
+    "note": "3.5 + 4.8 bundle",
+    "catalogUrl": "https://www.catalog.update.microsoft.com/Search.aspx?q=KB5137287"
+   },
+   {
+    "os": "Windows Server 2022",
+    "osBuild": 20348,
+    "netBranch": "4.8",
+    "kb": "KB5137287",
+    "fixedSystemWeb": "4.8.4813.0",
+    "released": "2026-12-08",
+    "outOfBand": false,
+    "alsoFixes": [],
+    "acceptAlso": [],
+    "updateType": "dotnet",
+    "note": "",
+    "catalogUrl": "https://www.catalog.update.microsoft.com/Search.aspx?q=KB5137287"
+   },
+   {
+    "os": "Windows Server 2019 / Windows 10 1809",
+    "osBuild": 17763,
+    "netBranch": "3.5",
+    "kb": "KB5137289",
+    "fixedSystemWeb": "2.0.50727.9077",
+    "released": "2026-12-08",
+    "outOfBand": false,
+    "alsoFixes": [],
+    "acceptAlso": [],
+    "updateType": "dotnet",
+    "note": "3.5 + 4.8 bundle",
+    "catalogUrl": "https://www.catalog.update.microsoft.com/Search.aspx?q=KB5137289"
+   },
+   {
+    "os": "Windows Server 2019 / Windows 10 1809",
+    "osBuild": 17763,
+    "netBranch": "4.8",
+    "kb": "KB5137289",
+    "fixedSystemWeb": "4.8.4813.0",
+    "released": "2026-12-08",
+    "outOfBand": false,
+    "alsoFixes": [],
+    "acceptAlso": [],
+    "updateType": "dotnet",
+    "note": "",
+    "catalogUrl": "https://www.catalog.update.microsoft.com/Search.aspx?q=KB5137289"
+   },
+   {
+    "os": "Windows Server 2019 / Windows 10 1809",
+    "osBuild": 17763,
+    "netBranch": "3.5",
+    "kb": "KB5137290",
+    "fixedSystemWeb": "2.0.50727.9077",
+    "released": "2026-12-08",
+    "outOfBand": false,
+    "alsoFixes": [],
+    "acceptAlso": [],
+    "updateType": "dotnet",
+    "note": "3.5 + 4.6.2-4.7.2 bundle",
+    "catalogUrl": "https://www.catalog.update.microsoft.com/Search.aspx?q=KB5137290"
+   },
+   {
+    "os": "Windows Server 2019 / Windows 10 1809",
+    "osBuild": 17763,
+    "netBranch": "4.6.2-4.7.2",
+    "kb": "KB5137290",
+    "fixedSystemWeb": "4.7.4152.0",
+    "released": "2026-12-08",
+    "outOfBand": false,
+    "alsoFixes": [],
+    "acceptAlso": [],
+    "updateType": "dotnet",
+    "note": "",
+    "catalogUrl": "https://www.catalog.update.microsoft.com/Search.aspx?q=KB5137290"
+   },
+   {
+    "os": "Windows Server 2016 / Windows 10 1607",
+    "osBuild": 14393,
+    "netBranch": "4.8",
+    "kb": "KB5137295",
+    "fixedSystemWeb": "4.8.4813.0",
+    "released": "2026-12-08",
+    "outOfBand": false,
+    "alsoFixes": [],
+    "acceptAlso": [],
+    "updateType": "dotnet",
+    "note": "",
+    "catalogUrl": "https://www.catalog.update.microsoft.com/Search.aspx?q=KB5137295"
+   },
+   {
+    "os": "Windows Server 2016 / Windows 10 1607",
+    "osBuild": 14393,
+    "netBranch": "3.5",
+    "kb": "KB5134786",
+    "fixedSystemWeb": "2.0.50727.8990",
+    "released": "2026-12-08",
+    "outOfBand": false,
+    "alsoFixes": [],
+    "acceptAlso": [
+     "KB5143581"
+    ],
+    "updateType": "os-cumulative",
+    "note": "On 14393 the .NET 3.5 and 4.6.2-4.7.2 fix ships only in the OS cumulative update (OS build 14393.9782). The Dec 10 OOB OS update KB5143581 (14393.9784) is cumulative and also fixes CVE-2026-105519.",
+    "catalogUrl": "https://www.catalog.update.microsoft.com/Search.aspx?q=KB5134786"
+   },
+   {
+    "os": "Windows Server 2016 / Windows 10 1607",
+    "osBuild": 14393,
+    "netBranch": "4.6.2-4.7.2",
+    "kb": "KB5134786",
+    "fixedSystemWeb": "4.7.4152.0",
+    "released": "2026-12-08",
+    "outOfBand": false,
+    "alsoFixes": [],
+    "acceptAlso": [
+     "KB5143581"
+    ],
+    "updateType": "os-cumulative",
+    "note": "Same as above: shared OS cumulative update.",
+    "catalogUrl": "https://www.catalog.update.microsoft.com/Search.aspx?q=KB5134786"
+   },
+   {
+    "os": "Windows 11 26H2",
+    "osBuild": 26300,
+    "netBranch": "3.5",
+    "kb": "KB5137299",
+    "fixedSystemWeb": "2.0.50727.9192",
+    "released": "2026-12-08",
+    "outOfBand": false,
+    "alsoFixes": [],
+    "acceptAlso": [],
+    "updateType": "dotnet",
+    "note": "",
+    "catalogUrl": "https://www.catalog.update.microsoft.com/Search.aspx?q=KB5137299"
+   },
+   {
+    "os": "Windows 11 26H2",
+    "osBuild": 26300,
+    "netBranch": "4.8.1",
+    "kb": "KB5137299",
+    "fixedSystemWeb": "4.8.10011.0",
+    "released": "2026-12-08",
+    "outOfBand": false,
+    "alsoFixes": [],
+    "acceptAlso": [],
+    "updateType": "dotnet",
+    "note": "",
+    "catalogUrl": "https://www.catalog.update.microsoft.com/Search.aspx?q=KB5137299"
+   },
+   {
+    "os": "Windows 11 26H1",
+    "osBuild": 28000,
+    "netBranch": "4.8.1",
+    "kb": "KB5137297",
+    "fixedSystemWeb": "4.8.9366.0",
+    "released": "2026-12-08",
+    "outOfBand": false,
+    "alsoFixes": [],
+    "acceptAlso": [],
+    "updateType": "dotnet",
+    "note": "",
+    "catalogUrl": "https://www.catalog.update.microsoft.com/Search.aspx?q=KB5137297"
+   },
+   {
+    "os": "Windows 11 26H1",
+    "osBuild": 28000,
+    "netBranch": "3.5",
+    "kb": "KB5138063",
+    "fixedSystemWeb": "2.0.50727.9192",
+    "released": "2026-12-08",
+    "outOfBand": false,
+    "alsoFixes": [],
+    "acceptAlso": [],
+    "updateType": "dotnet",
+    "note": "",
+    "catalogUrl": "https://www.catalog.update.microsoft.com/Search.aspx?q=KB5138063"
+   },
+   {
+    "os": "Windows 11 25H2",
+    "osBuild": 26200,
+    "netBranch": "3.5",
+    "kb": "KB5137282",
+    "fixedSystemWeb": "2.0.50727.9192",
+    "released": "2026-12-08",
+    "outOfBand": false,
+    "alsoFixes": [],
+    "acceptAlso": [],
+    "updateType": "dotnet",
+    "note": "",
+    "catalogUrl": "https://www.catalog.update.microsoft.com/Search.aspx?q=KB5137282"
+   },
+   {
+    "os": "Windows 11 25H2",
+    "osBuild": 26200,
+    "netBranch": "4.8.1",
+    "kb": "KB5137282",
+    "fixedSystemWeb": "4.8.9366.0",
+    "released": "2026-12-08",
+    "outOfBand": false,
+    "alsoFixes": [],
+    "acceptAlso": [],
+    "updateType": "dotnet",
+    "note": "",
+    "catalogUrl": "https://www.catalog.update.microsoft.com/Search.aspx?q=KB5137282"
+   },
+   {
+    "os": "Windows 11 24H2",
+    "osBuild": 26100,
+    "netBranch": "3.5",
+    "kb": "KB5137282",
+    "fixedSystemWeb": "2.0.50727.9192",
+    "released": "2026-12-08",
+    "outOfBand": false,
+    "alsoFixes": [],
+    "acceptAlso": [],
+    "updateType": "dotnet",
+    "note": "",
+    "catalogUrl": "https://www.catalog.update.microsoft.com/Search.aspx?q=KB5137282"
+   },
+   {
+    "os": "Windows 11 24H2",
+    "osBuild": 26100,
+    "netBranch": "4.8.1",
+    "kb": "KB5137282",
+    "fixedSystemWeb": "4.8.9366.0",
+    "released": "2026-12-08",
+    "outOfBand": false,
+    "alsoFixes": [],
+    "acceptAlso": [],
+    "updateType": "dotnet",
+    "note": "",
+    "catalogUrl": "https://www.catalog.update.microsoft.com/Search.aspx?q=KB5137282"
+   },
+   {
+    "os": "Windows 11 23H2",
+    "osBuild": 22631,
+    "netBranch": "3.5",
+    "kb": null,
+    "fixedSystemWeb": "2.0.50727.9192",
+    "released": "2026-12-08",
+    "outOfBand": false,
+    "alsoFixes": [],
+    "acceptAlso": [],
+    "updateType": "dotnet",
+    "note": "Microsoft lists an update but the KB was not in the Update Catalog at 2026-12-08 21:06 UTC (nemesiis.org). Use Windows Update.",
+    "catalogUrl": null
+   },
+   {
+    "os": "Windows 11 23H2",
+    "osBuild": 22631,
+    "netBranch": "4.8.1",
+    "kb": null,
+    "fixedSystemWeb": "4.8.9366.0",
+    "released": "2026-12-08",
+    "outOfBand": false,
+    "alsoFixes": [],
+    "acceptAlso": [],
+    "updateType": "dotnet",
+    "note": "KB pending, see above.",
+    "catalogUrl": null
+   },
+   {
+    "os": "Windows 10 21H2/22H2",
+    "osBuild": 19044,
+    "netBranch": "3.5",
+    "kb": "KB5137285",
+    "fixedSystemWeb": "2.0.50727.9192",
+    "released": "2026-12-08",
+    "outOfBand": false,
+    "alsoFixes": [],
+    "acceptAlso": [],
+    "updateType": "dotnet",
+    "note": "3.5 + 4.8.1 bundle",
+    "catalogUrl": "https://www.catalog.update.microsoft.com/Search.aspx?q=KB5137285"
+   },
+   {
+    "os": "Windows 10 21H2/22H2",
+    "osBuild": 19044,
+    "netBranch": "4.8.1",
+    "kb": "KB5137285",
+    "fixedSystemWeb": "4.8.9366.0",
+    "released": "2026-12-08",
+    "outOfBand": false,
+    "alsoFixes": [],
+    "acceptAlso": [],
+    "updateType": "dotnet",
+    "note": "",
+    "catalogUrl": "https://www.catalog.update.microsoft.com/Search.aspx?q=KB5137285"
+   },
+   {
+    "os": "Windows 10 21H2/22H2",
+    "osBuild": 19044,
+    "netBranch": "3.5",
+    "kb": "KB5137288",
+    "fixedSystemWeb": "2.0.50727.9192",
+    "released": "2026-12-08",
+    "outOfBand": false,
+    "alsoFixes": [],
+    "acceptAlso": [],
+    "updateType": "dotnet",
+    "note": "3.5 + 4.8 bundle",
+    "catalogUrl": "https://www.catalog.update.microsoft.com/Search.aspx?q=KB5137288"
+   },
+   {
+    "os": "Windows 10 21H2/22H2",
+    "osBuild": 19044,
+    "netBranch": "4.8",
+    "kb": "KB5137288",
+    "fixedSystemWeb": "4.8.4813.0",
+    "released": "2026-12-08",
+    "outOfBand": false,
+    "alsoFixes": [],
+    "acceptAlso": [],
+    "updateType": "dotnet",
+    "note": "",
+    "catalogUrl": "https://www.catalog.update.microsoft.com/Search.aspx?q=KB5137288"
+   },
+   {
+    "os": "Windows 10 21H2/22H2",
+    "osBuild": 19045,
+    "netBranch": "3.5",
+    "kb": "KB5137285",
+    "fixedSystemWeb": "2.0.50727.9192",
+    "released": "2026-12-08",
+    "outOfBand": false,
+    "alsoFixes": [],
+    "acceptAlso": [],
+    "updateType": "dotnet",
+    "note": "3.5 + 4.8.1 bundle",
+    "catalogUrl": "https://www.catalog.update.microsoft.com/Search.aspx?q=KB5137285"
+   },
+   {
+    "os": "Windows 10 21H2/22H2",
+    "osBuild": 19045,
+    "netBranch": "4.8.1",
+    "kb": "KB5137285",
+    "fixedSystemWeb": "4.8.9366.0",
+    "released": "2026-12-08",
+    "outOfBand": false,
+    "alsoFixes": [],
+    "acceptAlso": [],
+    "updateType": "dotnet",
+    "note": "",
+    "catalogUrl": "https://www.catalog.update.microsoft.com/Search.aspx?q=KB5137285"
+   },
+   {
+    "os": "Windows 10 21H2/22H2",
+    "osBuild": 19045,
+    "netBranch": "3.5",
+    "kb": "KB5137288",
+    "fixedSystemWeb": "2.0.50727.9192",
+    "released": "2026-12-08",
+    "outOfBand": false,
+    "alsoFixes": [],
+    "acceptAlso": [],
+    "updateType": "dotnet",
+    "note": "3.5 + 4.8 bundle",
+    "catalogUrl": "https://www.catalog.update.microsoft.com/Search.aspx?q=KB5137288"
+   },
+   {
+    "os": "Windows 10 21H2/22H2",
+    "osBuild": 19045,
+    "netBranch": "4.8",
+    "kb": "KB5137288",
+    "fixedSystemWeb": "4.8.4813.0",
+    "released": "2026-12-08",
+    "outOfBand": false,
+    "alsoFixes": [],
+    "acceptAlso": [],
+    "updateType": "dotnet",
+    "note": "",
+    "catalogUrl": "https://www.catalog.update.microsoft.com/Search.aspx?q=KB5137288"
+   }
+  ],
+  "noFix": [
+   {
+    "os": "Windows Server 2012 / 2012 R2",
+    "osBuild": [
+     9200,
+     9600
+    ],
+    "note": "Microsoft publishes no fix (ESU ended 2026-10-14). Treat as vulnerable; isolate and migrate."
+   }
+  ],
+  "branchRules": [
+   {
+    "prefix": "4.8.10",
+    "branch": "4.8.1"
+   },
+   {
+    "prefix": "4.8.9",
+    "branch": "4.8.1"
+   },
+   {
+    "prefix": "4.8.4",
+    "branch": "4.8"
+   },
+   {
+    "prefix": "4.8.3",
+    "branch": "4.8"
+   },
+   {
+    "prefix": "4.7.",
+    "branch": "4.6.2-4.7.2"
+   },
+   {
+    "prefix": "4.6.",
+    "branch": "4.6.2-4.7.2"
+   },
+   {
+    "prefix": "2.0.50727",
+    "branch": "3.5"
+   }
+  ]
+ }
+}

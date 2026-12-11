@@ -1,0 +1,1 @@
+operator scratch file left in the compilation cache

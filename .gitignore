@@ -1,0 +1,5 @@
+ref/
+evidence/
+tests/testResults.xml
+__pycache__/
+*.pyc

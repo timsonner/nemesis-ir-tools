@@ -1,0 +1,7 @@
+#Software: Microsoft HTTP API 2.0
+#Version: 1.0
+#Date: 2026-12-08 03:00:00
+#Fields: date time c-ip c-port s-ip s-port cs-version cs-method cs-uri sc-status s-siteid s-reason s-queuename
+2026-12-08 03:00:00 203.0.113.7 50001 198.51.100.20 80 HTTP/1.1 GET http://www.example.com/f_%u0022,1)%u000a.txt 400 - URL -
+2026-12-08 03:00:01 203.0.113.7 50002 198.51.100.20 80 - - - - - Timer_ConnectionIdle -
+2026-12-08 03:00:02 2001:db8::7 50003 198.51.100.20 80 HTTP/1.1 GET /ok/index.html 503 1 QueueFull DefaultAppPool

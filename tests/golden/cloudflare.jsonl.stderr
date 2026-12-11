@@ -1,0 +1,3 @@
+# files=1 records=2 unparsed=0 errors=0 truncated=0 skipped_since=0 HIGH=2 MEDIUM=0 LOW=0
+#  2001:db8::70                             H=1 M=0 L=0 None .. None status={'-': 1} rules=['Azure:AppGwModSec[5]', 'Azure:AppGwV3[0]', 'Azure:FrontDoor']
+#  2001:db8::71                             H=1 M=0 L=0 None .. None status={'-': 1} rules=['Azure:AppGwModSec[8]', 'Azure:AppGwV3[7]', 'Azure:FrontDoor', 'unicode-quote-in-path']

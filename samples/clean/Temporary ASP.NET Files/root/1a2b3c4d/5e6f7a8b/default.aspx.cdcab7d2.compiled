@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<preserve resultType="3" virtualPath="/default.aspx" hash="fffffff8a1b2c3d4" filehash="3a4b5c6d7e8f9a0b" flags="110000" assembly="App_Web_kq1x0dzl" type="ASP.default_aspx">
+    <filedeps>
+        <filedep name="/default.aspx" />
+    </filedeps>
+</preserve>

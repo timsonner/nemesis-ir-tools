@@ -1,0 +1,2 @@
+# files=1 records=13 unparsed=0 errors=0 truncated=0 skipped_since=0 HIGH=12 MEDIUM=1 LOW=0
+#  192.0.2.10                               H=12 M=1 L=0 2026-12-08T20:29:34Z .. 2026-12-08T20:29:36Z status={'400': 13} rules=['Azure:AppGwModSec[5]', 'Azure:AppGwModSec[8]', 'Azure:AppGwModSec[9]', 'Azure:AppGwV3[0]', 'Azure:AppGwV3[2]', 'Azure:AppGwV3[3]', 'Azure:AppGwV3[7]', 'Azure:FrontDoor', 'Azure:plus-as-space', 'unicode-quote-in-path']

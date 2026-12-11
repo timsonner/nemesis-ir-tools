@@ -1,0 +1,2 @@
+# files=1 records=2 unparsed=0 errors=0 truncated=0 skipped_since=0 HIGH=1 MEDIUM=0 LOW=0
+#  203.0.113.50                             H=1 M=0 L=0 2026-12-08T07:00:01Z .. 2026-12-08T07:00:01Z status={'404': 1} rules=['Azure:AppGwModSec[5]', 'Azure:AppGwV3[0]', 'Azure:FrontDoor']

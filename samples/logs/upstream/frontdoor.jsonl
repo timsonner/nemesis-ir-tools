@@ -1,0 +1,4 @@
+{"time":"2026-12-08T05:00:00Z","category":"FrontDoorAccessLog","properties":{"clientIp":"203.0.113.70","requestUri":"https://www.example.com:443/a_%22,1)%0a.txt","httpStatusCode":"403"}}
+{"time":"2026-12-08T05:00:01Z","category":"FrontDoorAccessLog","properties":{"clientIp":"203.0.113.71","requestUri":"https://www.example.com:443/index.html?q=a+b","httpStatusCode":"200"}}
+{"time":"2026-12-08T05:00:02Z","category":"FrontDoorAccessLog","properties":{"clientIp":"203.0.113.72"}}
+{"broken json

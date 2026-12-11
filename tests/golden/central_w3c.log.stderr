@@ -1,0 +1,4 @@
+# files=1 records=4 unparsed=0 errors=0 truncated=0 skipped_since=0 HIGH=2 MEDIUM=0 LOW=1
+#  192.0.2.41                               H=1 M=0 L=0 2026-12-08T00:00:01Z .. 2026-12-08T00:00:01Z status={'404': 1} rules=['Azure:AppGwModSec[5]', 'Azure:AppGwV3[0]', 'Azure:FrontDoor']
+#  192.0.2.43                               H=1 M=0 L=0 2026-12-08T00:00:03Z .. 2026-12-08T00:00:03Z status={'404': 1} rules=['Azure:AppGwModSec[9]', 'Azure:AppGwV3[3]', 'Azure:FrontDoor']
+#  192.0.2.42                               H=0 M=0 L=1 2026-12-08T00:00:02Z .. 2026-12-08T00:00:02Z status={'404': 1} rules=['noncanonical-dot-dir']

@@ -1,0 +1,7 @@
+* text=auto eol=lf
+samples/** -text
+tests/golden/** -text
+*.dll binary
+*.zip binary
+standalone/*.ps1 -text
+iocs/*.csv -text

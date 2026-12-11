@@ -1,0 +1,6 @@
+﻿#Software: Microsoft Internet Information Services 10.0
+#Fields: date time s-ip cs-method cs-uri-stem cs-uri-query s-port cs-username c-ip cs(User-Agent) cs(Referer) sc-status sc-substatus sc-win32-status time-taken
+2026-12-08 01:00:00 198.51.100.20 GET /a_“,1) .txt - 80 - 192.0.2.31 fx - 404 0 2 1
+#Software: Microsoft Internet Information Services 10.0
+#Fields: date time c-ip cs-uri-query cs-uri-stem sc-status X-Forwarded-For
+2026-12-08 02:00:00 198.51.100.40 a=%22,1)%0a /x.txt 404 203.0.113.99

