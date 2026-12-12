@@ -52,7 +52,7 @@ function NIR-LogHuntMain {
         $script:NirUseVss = NIR-IsTrue $O.UseVSS; $script:NirKeepWork = NIR-IsTrue $O.KeepWorkingCopies
         $script:NirArtifacts = [System.Collections.Generic.List[object]]::new()
         $sw = $null
-        if ($O.Output) { $sw = New-Object IO.StreamWriter($O.Output, $false, (NIR-Utf8NoBom)); $sw.NewLine = [string][char]10 }
+        if ($O.Output) { $sw = New-Object IO.StreamWriter((NIR-FullPath ([string]$O.Output)), $false, (NIR-Utf8NoBom)); $sw.NewLine = [string][char]10 }
         $emit = { param($f) $line = NIR-PyJson $f; if ($sw) { $sw.WriteLine($line) } else { [Console]::Out.Write($line + [char]10) } }
         try {
             $res = NIR-HuntLogs -Paths $paths -MinSeverity $sev -Since $O.Since -MaxLine $O.MaxLine -JsonField $O.JsonField -JsonClient $O.JsonClient -Emit $emit

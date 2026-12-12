@@ -12,7 +12,7 @@ Grab the single-file scripts from [`standalone/`](standalone/). Each one carries
 powershell -NoProfile -ExecutionPolicy Bypass -File .\Invoke-NemesisCompiledTriage.ps1 -CollectEvidence
 ```
 
-Reports go to `%ProgramData%\NemesisIR\<host>_triage_<time>\` (`report.md`, `report.html`, `report.json`, `manifest.csv`, and `evidence.zip` when you pass `-CollectEvidence`). The last line is always `VERDICT: <verdict> | exit <code>`.
+Reports go to `%ProgramData%\NemesisIR\<host>_triage_<time>\` (`nemesis-triage_<host>.md`, `.html` and `.json`, the `_manifest.csv` and `_manifest.json` file list, and `nemesis-evidence_<host>.zip` when you pass `-CollectEvidence`). Relative paths such as `-OutputDir out` are taken from the folder you are in. The last line is always `VERDICT: <verdict> | exit <code>`.
 
 If logs or event logs are locked, add `-UseVSS` to read them from a shadow copy (admin only; the tool deletes any shadow copy it created).
 

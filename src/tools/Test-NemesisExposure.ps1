@@ -252,6 +252,8 @@ function X-Main {
         $spec = [ordered]@{ Target = 'array'; File = 'string'; OutDir = 'string'; Timeout = 'string'; Jsonl = 'bool'; Resolve = 'array' }
         $O = @{}
         foreach ($k in $spec.Keys) { $cur = $null; if ($Bound.ContainsKey($k)) { $cur = $Bound[$k] } elseif ($k -eq 'OutDir') { $cur = 'evidence/scan' } elseif ($k -eq 'Timeout') { $cur = 10 }; $O[$k] = NIR-Opt $k $cur $Bound $spec[$k] }
+        $O.OutDir = NIR-FullPath ([string]$O.OutDir)
+        if ($O.File) { $O.File = NIR-FullPath ([string]$O.File) }
         $targets = [Collections.Generic.List[string]]::new()
         foreach ($t in @($O.Target | Where-Object { $_ })) { $targets.Add([string]$t) }
         if ($O.File) { foreach ($l in [IO.File]::ReadAllLines($O.File)) { $s = $l.Trim().TrimStart([char]0xFEFF); if ($s -and -not $s.StartsWith('#')) { $targets.Add($s) } } }

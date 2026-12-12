@@ -58,7 +58,7 @@ function NIR-ListFiles {
     while ($stack.Count -gt 0) {
         $item = $stack.Pop()
         $dir = [string]$item[0]; $d = [int]$item[1]
-        $di = New-Object IO.DirectoryInfo($dir)
+        $di = New-Object IO.DirectoryInfo((NIR-FullPath $dir))
         try {
             foreach ($fi in $di.GetFiles()) {
                 if ($Include -and -not ($Include -contains $fi.Extension.ToLowerInvariant())) { continue }
@@ -811,7 +811,7 @@ function NIR-CollectEvidenceZip {
                 $name = NIR-SafeName ($p.TrimStart('\', '/'))
                 if ($name.Length -gt 150) { $name = $name.Substring($name.Length - 150) }
                 $dest = NIR-J $stage $name
-                $fs = [IO.File]::Create($dest)
+                $fs = [IO.File]::Create((NIR-FullPath $dest))
                 try { $o.Stream.CopyTo($fs) } finally { $fs.Dispose() }
                 $total += $o.Stream.Length
                 $rows.Add([ordered]@{ Original = $p; Copy = $name; Access = $o.Mode; Sha256 = (NIR-Sha256 $dest) })
@@ -823,7 +823,7 @@ function NIR-CollectEvidenceZip {
     try {
         try { Add-Type -AssemblyName System.IO.Compression.FileSystem -ErrorAction Stop } catch { }
         if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip -Force }
-        [IO.Compression.ZipFile]::CreateFromDirectory($stage, $zip)
+        [IO.Compression.ZipFile]::CreateFromDirectory((NIR-FullPath $stage), (NIR-FullPath $zip))
         Remove-Item -LiteralPath $stage -Recurse -Force -ErrorAction SilentlyContinue
         $Run.Outputs['evidenceZip'] = $zip
         $Run.Outputs['evidenceZipSha256'] = NIR-Sha256 $zip
@@ -845,6 +845,8 @@ function NIR-TriageOptions {
         if ($spec[$k] -eq 'array' -and $null -ne $v) { $v = @(@($v) | ForEach-Object { [string]$_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ }) }
         $o[$k] = $v
     }
+    foreach ($k in @('OutputDir', 'IocPath', 'OfflineRoot', 'WinDir')) { if ($o[$k]) { $o[$k] = NIR-FullPath ([string]$o[$k]) } }
+    foreach ($k in @('ScanRoot', 'LogPath', 'EvtxPath')) { if ($null -ne $o[$k]) { $o[$k] = @(@($o[$k]) | ForEach-Object { NIR-FullPath ([string]$_) }) } }
     if ($o.Days -lt 1) { $o.Days = 45 }
     if ($o.MaxFileMB -lt 1) { $o.MaxFileMB = 25 }
     if ($o.MaxFiles -lt 100) { $o.MaxFiles = 50000 }

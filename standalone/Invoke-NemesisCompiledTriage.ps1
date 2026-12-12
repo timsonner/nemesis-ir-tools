@@ -133,8 +133,23 @@ function NIR-IsAdmin {
     } catch { return $false }
 }
 
+function NIR-FullPath {
+    # .NET calls ([IO.File], FileStream, DirectoryInfo...) resolve relative paths against the process directory
+    # ([Environment]::CurrentDirectory), which does not follow Set-Location/cd. Resolve against PowerShell's current
+    # filesystem location instead. Absolute paths come back unchanged; Windows-style rooted paths are left alone on Linux.
+    param([string]$Path)
+    if ([string]::IsNullOrEmpty($Path)) { return $Path }
+    if ($Path -match '^(?:[A-Za-z]:[\\/]|\\\\|//)') { return $Path }
+    try {
+        $sp = $ExecutionContext.SessionState.Path
+        if ($sp.CurrentLocation.Provider.Name -eq 'FileSystem' -or $Path -match '^[A-Za-z][A-Za-z0-9]*:') { return $sp.GetUnresolvedProviderPathFromPSPath($Path) }
+        return [IO.Path]::GetFullPath([IO.Path]::Combine($sp.CurrentFileSystemLocation.ProviderPath, $Path))
+    } catch { return $Path }
+}
+
 function NIR-OpenRead {
     param([string]$Path)
+    $Path = NIR-FullPath $Path
     return New-Object System.IO.FileStream($Path, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read, ([System.IO.FileShare]::ReadWrite -bor [System.IO.FileShare]::Delete))
 }
 
@@ -192,6 +207,7 @@ function NIR-Utf8NoBom { return New-Object System.Text.UTF8Encoding($false) }
 
 function NIR-WriteText {
     param([string]$Path, [string]$Text)
+    $Path = NIR-FullPath $Path
     $dir = Split-Path -Parent $Path
     if ($dir -and -not (Test-Path -LiteralPath $dir)) { [void](New-Item -ItemType Directory -Path $dir -Force) }
     [IO.File]::WriteAllText($Path, $Text, (NIR-Utf8NoBom))
@@ -211,7 +227,7 @@ function NIR-Time {
 
 function NIR-ScriptDir {
     if ($PSScriptRoot) { return $PSScriptRoot }
-    return (Get-Location).Path
+    return (NIR-FullPath '.')
 }
 
 function NIR-LoadIocs {
@@ -219,12 +235,12 @@ function NIR-LoadIocs {
     # working directory (a Datto component attachment lands there), then the copy embedded by the standalone build.
     param([string]$IocPath)
     $cands = ([System.Collections.Generic.List[string]]::new())
-    if ($IocPath) { $cands.Add($IocPath) }
+    if ($IocPath) { $IocPath = NIR-FullPath $IocPath; $cands.Add($IocPath) }
     $sd = NIR-ScriptDir
     $cands.Add((Join-Path $sd 'iocs\nemesiis-iocs.json'))
     $cands.Add((Join-Path (Split-Path -Parent $sd) 'iocs\nemesiis-iocs.json'))
     $cands.Add((Join-Path $sd 'nemesiis-iocs.json'))
-    $cands.Add((Join-Path (Get-Location).Path 'nemesiis-iocs.json'))
+    $cands.Add((Join-Path (NIR-FullPath '.') 'nemesiis-iocs.json'))
     foreach ($c in $cands) {
         $p = $c.Replace('\', [IO.Path]::DirectorySeparatorChar)
         if ($p -and (Test-Path -LiteralPath $p)) {
@@ -338,6 +354,7 @@ function NIR-WorkDir {
 function NIR-TryOpenLive {
     # FileShare ReadWrite|Delete lets us read IIS logs that HTTP.sys/W3SVC is still writing, and assemblies w3wp has mapped.
     param([string]$Path)
+    $Path = NIR-FullPath $Path
     return [IO.File]::Open($Path, [IO.FileMode]::Open, [IO.FileAccess]::Read, ([IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete))
 }
 
@@ -346,6 +363,7 @@ function NIR-CopyToWork {
     param([string]$Path)
     $dir = NIR-J (NIR-WorkDir) ([Guid]::NewGuid().ToString('N').Substring(0, 8))
     [void](New-Item -ItemType Directory -Path $dir -Force)
+    $Path = NIR-FullPath $Path
     $dest = NIR-J $dir ([IO.Path]::GetFileName($Path))
     $first = $null
     try { [IO.File]::Copy($Path, $dest, $true); return New-Object psobject -Property @{ Path = $dest; Method = 'copy' } } catch { $first = $_ }
@@ -379,7 +397,7 @@ function NIR-VssPath {
     param([string]$Path)
     if (-not $script:NirUseVss) { throw 'VSS fallback not enabled (-UseVSS)' }
     if (-not ((NIR-IsWindows) -and (NIR-IsAdmin))) { throw 'VSS fallback needs an elevated session' }
-    $full = [IO.Path]::GetFullPath($Path)
+    $full = [IO.Path]::GetFullPath((NIR-FullPath $Path))
     $vol = $full.Substring(0, 3)
     $root = NIR-VssShadowFor $vol
     return (NIR-J $root $full.Substring(3))
@@ -1728,7 +1746,7 @@ function NIR-ListFiles {
     while ($stack.Count -gt 0) {
         $item = $stack.Pop()
         $dir = [string]$item[0]; $d = [int]$item[1]
-        $di = New-Object IO.DirectoryInfo($dir)
+        $di = New-Object IO.DirectoryInfo((NIR-FullPath $dir))
         try {
             foreach ($fi in $di.GetFiles()) {
                 if ($Include -and -not ($Include -contains $fi.Extension.ToLowerInvariant())) { continue }
@@ -2509,7 +2527,7 @@ function NIR-CollectEvidenceZip {
                 $name = NIR-SafeName ($p.TrimStart('\', '/'))
                 if ($name.Length -gt 150) { $name = $name.Substring($name.Length - 150) }
                 $dest = NIR-J $stage $name
-                $fs = [IO.File]::Create($dest)
+                $fs = [IO.File]::Create((NIR-FullPath $dest))
                 try { $o.Stream.CopyTo($fs) } finally { $fs.Dispose() }
                 $total += $o.Stream.Length
                 $rows.Add([ordered]@{ Original = $p; Copy = $name; Access = $o.Mode; Sha256 = (NIR-Sha256 $dest) })
@@ -2521,7 +2539,7 @@ function NIR-CollectEvidenceZip {
     try {
         try { Add-Type -AssemblyName System.IO.Compression.FileSystem -ErrorAction Stop } catch { }
         if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip -Force }
-        [IO.Compression.ZipFile]::CreateFromDirectory($stage, $zip)
+        [IO.Compression.ZipFile]::CreateFromDirectory((NIR-FullPath $stage), (NIR-FullPath $zip))
         Remove-Item -LiteralPath $stage -Recurse -Force -ErrorAction SilentlyContinue
         $Run.Outputs['evidenceZip'] = $zip
         $Run.Outputs['evidenceZipSha256'] = NIR-Sha256 $zip
@@ -2544,6 +2562,8 @@ function NIR-TriageOptions {
         if ($spec[$k] -eq 'array' -and $null -ne $v) { $v = @(@($v) | ForEach-Object { [string]$_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ }) }
         $o[$k] = $v
     }
+    foreach ($k in @('OutputDir', 'IocPath', 'OfflineRoot', 'WinDir')) { if ($o[$k]) { $o[$k] = NIR-FullPath ([string]$o[$k]) } }
+    foreach ($k in @('ScanRoot', 'LogPath', 'EvtxPath')) { if ($null -ne $o[$k]) { $o[$k] = @(@($o[$k]) | ForEach-Object { NIR-FullPath ([string]$_) }) } }
     if ($o.Days -lt 1) { $o.Days = 45 }
     if ($o.MaxFileMB -lt 1) { $o.MaxFileMB = 25 }
     if ($o.MaxFiles -lt 100) { $o.MaxFiles = 50000 }

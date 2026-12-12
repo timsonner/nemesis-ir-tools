@@ -85,8 +85,22 @@ function NIR-IsAdmin {
         return (New-Object Security.Principal.WindowsPrincipal $id).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
     } catch { return $false }
 }
+function NIR-FullPath {
+    # .NET calls ([IO.File], FileStream, DirectoryInfo...) resolve relative paths against the process directory
+    # ([Environment]::CurrentDirectory), which does not follow Set-Location/cd. Resolve against PowerShell's current
+    # filesystem location instead. Absolute paths come back unchanged; Windows-style rooted paths are left alone on Linux.
+    param([string]$Path)
+    if ([string]::IsNullOrEmpty($Path)) { return $Path }
+    if ($Path -match '^(?:[A-Za-z]:[\\/]|\\\\|//)') { return $Path }
+    try {
+        $sp = $ExecutionContext.SessionState.Path
+        if ($sp.CurrentLocation.Provider.Name -eq 'FileSystem' -or $Path -match '^[A-Za-z][A-Za-z0-9]*:') { return $sp.GetUnresolvedProviderPathFromPSPath($Path) }
+        return [IO.Path]::GetFullPath([IO.Path]::Combine($sp.CurrentFileSystemLocation.ProviderPath, $Path))
+    } catch { return $Path }
+}
 function NIR-OpenRead {
     param([string]$Path)
+    $Path = NIR-FullPath $Path
     return New-Object System.IO.FileStream($Path, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read, ([System.IO.FileShare]::ReadWrite -bor [System.IO.FileShare]::Delete))
 }
 function NIR-ReadBytes {
@@ -137,6 +151,7 @@ function NIR-Esc {
 function NIR-Utf8NoBom { return New-Object System.Text.UTF8Encoding($false) }
 function NIR-WriteText {
     param([string]$Path, [string]$Text)
+    $Path = NIR-FullPath $Path
     $dir = Split-Path -Parent $Path
     if ($dir -and -not (Test-Path -LiteralPath $dir)) { [void](New-Item -ItemType Directory -Path $dir -Force) }
     [IO.File]::WriteAllText($Path, $Text, (NIR-Utf8NoBom))
@@ -153,19 +168,19 @@ function NIR-Time {
 }
 function NIR-ScriptDir {
     if ($PSScriptRoot) { return $PSScriptRoot }
-    return (Get-Location).Path
+    return (NIR-FullPath '.')
 }
 function NIR-LoadIocs {
     # Order: -IocPath / $env:IocPath, iocs\nemesiis-iocs.json beside the script, nemesiis-iocs.json beside the script or in the
     # working directory (a Datto component attachment lands there), then the copy embedded by the standalone build.
     param([string]$IocPath)
     $cands = ([System.Collections.Generic.List[string]]::new())
-    if ($IocPath) { $cands.Add($IocPath) }
+    if ($IocPath) { $IocPath = NIR-FullPath $IocPath; $cands.Add($IocPath) }
     $sd = NIR-ScriptDir
     $cands.Add((Join-Path $sd 'iocs\nemesiis-iocs.json'))
     $cands.Add((Join-Path (Split-Path -Parent $sd) 'iocs\nemesiis-iocs.json'))
     $cands.Add((Join-Path $sd 'nemesiis-iocs.json'))
-    $cands.Add((Join-Path (Get-Location).Path 'nemesiis-iocs.json'))
+    $cands.Add((Join-Path (NIR-FullPath '.') 'nemesiis-iocs.json'))
     foreach ($c in $cands) {
         $p = $c.Replace('\', [IO.Path]::DirectorySeparatorChar)
         if ($p -and (Test-Path -LiteralPath $p)) {

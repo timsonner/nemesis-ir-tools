@@ -40,6 +40,7 @@ function NIR-WorkDir {
 function NIR-TryOpenLive {
     # FileShare ReadWrite|Delete lets us read IIS logs that HTTP.sys/W3SVC is still writing, and assemblies w3wp has mapped.
     param([string]$Path)
+    $Path = NIR-FullPath $Path
     return [IO.File]::Open($Path, [IO.FileMode]::Open, [IO.FileAccess]::Read, ([IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete))
 }
 function NIR-CopyToWork {
@@ -47,6 +48,7 @@ function NIR-CopyToWork {
     param([string]$Path)
     $dir = NIR-J (NIR-WorkDir) ([Guid]::NewGuid().ToString('N').Substring(0, 8))
     [void](New-Item -ItemType Directory -Path $dir -Force)
+    $Path = NIR-FullPath $Path
     $dest = NIR-J $dir ([IO.Path]::GetFileName($Path))
     $first = $null
     try { [IO.File]::Copy($Path, $dest, $true); return New-Object psobject -Property @{ Path = $dest; Method = 'copy' } } catch { $first = $_ }
@@ -78,7 +80,7 @@ function NIR-VssPath {
     param([string]$Path)
     if (-not $script:NirUseVss) { throw 'VSS fallback not enabled (-UseVSS)' }
     if (-not ((NIR-IsWindows) -and (NIR-IsAdmin))) { throw 'VSS fallback needs an elevated session' }
-    $full = [IO.Path]::GetFullPath($Path)
+    $full = [IO.Path]::GetFullPath((NIR-FullPath $Path))
     $vol = $full.Substring(0, 3)
     $root = NIR-VssShadowFor $vol
     return (NIR-J $root $full.Substring(3))

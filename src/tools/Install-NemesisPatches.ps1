@@ -101,6 +101,7 @@ function NIR-PatchMain {
         $spec = [ordered]@{ Install = 'bool'; AllowReboot = 'bool'; IncludeRelated = 'bool'; SourcePath = 'string'; IocPath = 'string'; RebootDelaySeconds = 'int'; WhatIf = 'bool' }
         $O = @{}
         foreach ($k in $spec.Keys) { $cur = $null; if ($Bound.ContainsKey($k)) { $cur = $Bound[$k] } elseif ($k -eq 'RebootDelaySeconds') { $cur = 120 }; $v = NIR-Opt $k $cur $Bound $spec[$k]; if ($spec[$k] -eq 'bool') { $v = NIR-IsTrue $v }; $O[$k] = $v }
+        foreach ($k in @('SourcePath', 'IocPath')) { if ($O[$k]) { $O[$k] = NIR-FullPath ([string]$O[$k]) } }
         if ($O.WhatIf) { $O.Install = $false }
         $re = NIR-Relaunch64 $Bound
         if ($null -ne $re) { return [int]$re }
